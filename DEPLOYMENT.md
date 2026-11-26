@@ -1,28 +1,28 @@
 # Deployment Information
 
 ## Public URL
-https://agent-production-k5-day14.up.railway.app
+https://k5-l3b-day14-trantrongductai-2a202603732-deploym-production.up.railway.app
 
 ## Platform
-Railway (hoặc Render)
+Railway
 
 ## Test Commands
 
 ### 1. Health Check (Liveness Probe)
 ```bash
-curl -sS -o /dev/null -w "%{http_code}\n" https://agent-production-k5-day14.up.railway.app/health
+curl -sS -o /dev/null -w "%{http_code}\n" https://k5-l3b-day14-trantrongductai-2a202603732-deploym-production.up.railway.app/health
 # Expected: 200
 ```
 
 ### 2. Readiness Check (Readiness Probe - Redis connected)
 ```bash
-curl -sS -o /dev/null -w "%{http_code}\n" https://agent-production-k5-day14.up.railway.app/ready
+curl -sS -o /dev/null -w "%{http_code}\n" https://k5-l3b-day14-trantrongductai-2a202603732-deploym-production.up.railway.app/ready
 # Expected: 200
 ```
 
 ### 3. API Test - Without Authentication (401 Unauthorized)
 ```bash
-curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://agent-production-k5-day14.up.railway.app/ask \
+curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://k5-l3b-day14-trantrongductai-2a202603732-deploym-production.up.railway.app/ask \
   -H "Content-Type: application/json" \
   -d '{"question":"Hello"}'
 # Expected: 401
@@ -30,7 +30,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://agent-production-k5-da
 
 ### 4. API Test - With Valid API Key (200 OK)
 ```bash
-curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://agent-production-k5-day14.up.railway.app/ask \
+curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://k5-l3b-day14-trantrongductai-2a202603732-deploym-production.up.railway.app/ask \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_AGENT_API_KEY" \
   -d '{"question":"Hello"}'

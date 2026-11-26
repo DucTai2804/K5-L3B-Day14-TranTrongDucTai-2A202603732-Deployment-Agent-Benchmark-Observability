@@ -94,10 +94,10 @@
 
 | # | Thay đổi cấu hình | Alert nào firing | Thời gian từ lúc đổi → firing | Panel Grafana phản ánh rõ nhất |
 |---|---|---|---|---|
-| **A** | `MOCK_ERROR_RATE=0.2` | `HighErrorRate` | ~15–30 giây | Panel Error Rate & Status Codes (màu đỏ vọt lên) |
-| **B** | `MOCK_SLOW_RATE=0.3` | `HighLatency` | ~30–45 giây | Panel Request Duration (p95/p99 vượt ngưỡng 500ms) |
-| **C** | `LLM_MODEL=mock-llm-large` | `HighLatency`, `HighCost` | ~30 giây | Panel LLM Latency & Cost per Minute |
-| **D** | `docker pause` 1 instance | `InstanceDown` hoặc `HighLoad` | ~15 giây | Panel Active Replicas / Container Health |
+| **A** | `MOCK_ERROR_RATE=0.2` | `AgentHighErrorRate` | ~15–30 giây | Panel Error Rate & Status Codes (màu đỏ vọt lên) |
+| **B** | `MOCK_SLOW_RATE=0.3` | `AgentHighLatencyP95` | ~30–45 giây | Panel Request Duration (p95/p99 vượt ngưỡng 500ms) |
+| **C** | `LLM_MODEL=mock-llm-large` | `AgentHighLatencyP95`, `LLMCostBurnRateHigh` | ~30 giây | Panel LLM Latency & Cost Burn Rate |
+| **D** | `docker pause` 1 instance | `AgentInstanceDown` | ~15 giây | Panel Instances / Container Health |
 | **E** | `AGENT_VERSION=v1` | *(Không alert nào firing)* | Không firing | Metrics hệ thống vẫn bình thường |
 
 **Thí nghiệm E không làm alert nào firing. Bạn sẽ phát hiện loại sự cố này trong production bằng cách nào?**
@@ -108,12 +108,12 @@
   3. *Semantic Drift Alerting:* Giám sát tỷ lệ trích dẫn tài liệu (retrieval hit rate). Khi retrieval hit rate giảm về 0, hệ thống lập tức kích hoạt cảnh báo `ZeroRetrievalAlert`.
 
 ### 4.3 Debug bằng trace
-- `trace_id`: `a8f3b2c1d0e4f5a6`
-- Tổng thời gian: `1854.2 ms`
-- Span chiếm nhiều thời gian nhất: `llm_generate` (1720.5 ms, chiếm 92.8% tổng thời gian request).
-- Dòng log tương ứng trong hệ thống (grep theo `trace_id`):
+- `trace_id`: `b3010bec79585c8ae768b3bc408e05e6`
+- Tổng thời gian: `1686.2 ms` (~`1.7 s` hiển thị trên Jaeger UI)
+- Span chiếm nhiều thời gian nhất: `chat mock-llm-small` (`1658.3 ms`, chiếm **98.3%** tổng thời gian request; phần `agent.retrieve_context` chỉ mất `22.5 ms`).
+- Dòng log tương ứng trong hệ thống (trích từ `docker compose logs agent | grep b3010be`):
 ```json
-{"ts": "2026-11-26T08:59:45.120Z", "level": "WARN", "trace_id": "a8f3b2c1d0e4f5a6", "event": "slow_llm_call", "latency_ms": 1720.5, "model": "mock-llm-small", "prompt_len": 182}
+{"ts": "2026-11-26T16:38:00.024473+00:00", "level": "INFO", "service": "observable-agent", "instance": "ad7326538ff2", "event": "llm_call", "trace_id": "b3010bec79585c8ae768b3bc408e05e6", "span_id": "366d2817b3f19046", "request_id": "9fcb92a50693", "model": "mock-llm-small", "agent_version": "v2", "input_tokens": 74, "output_tokens": 37, "cost_usd": 3.3e-05, "llm_ms": 1658.3}
 ```
 
 ---

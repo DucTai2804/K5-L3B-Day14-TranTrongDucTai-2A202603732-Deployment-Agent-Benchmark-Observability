@@ -123,7 +123,10 @@ Content-Type: application/json
 
 ## Part 3: Cloud Deployment (8/8 points)
 
-### Exercise 3.1 & 3.2: So sánh cấu hình Railway (`railway.toml`) vs Render (`render.yaml`)
+### Exercise 3.1 & 3.2: Triển khai lên Railway & So sánh cấu hình Railway (`railway.toml`) vs Render (`render.yaml`)
+- **Public URL (Railway):** https://k5-l3b-day14-trantrongductai-2a202603732-deploym-production.up.railway.app
+- **Trạng thái kiểm thử thực tế:** `/health` → `200`, `/ready` → `200` (Redis đã kết nối), `/ask` không có key → `401`, `/ask` có `X-API-Key` → `200`.
+- **Ảnh minh chứng:** [screenshots/dashboard.png](screenshots/dashboard.png)
 
 | Tiêu chí | Railway (`railway.toml`) | Render (`render.yaml`) |
 | :--- | :--- | :--- |
